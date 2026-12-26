@@ -49,18 +49,17 @@ L2 可玩 Demo 已达成（部署 / 敌人路径 / 防线 / HUD / 失败 / R 重
 ## 仓库状态（管家收尾时更新）
 
 - 分支：`main`
-- 最近提交：`19bd950 chore: 首次快照——L2 原型（部署/路径敌人/防线/HUD/失败重开）`
-- tag：无（建议 L2 里程碑补打 `v0.2-l2`）
+- 最近提交：`e9fc71c docs: 收尾 L2 基础文档（README / WORKFLOW / STATUS）`
+- tag：无（本轮无里程碑）
 - 远端：`origin` = https://github.com/jimwujin-2316/arknights-replica.git（**未推送**，网络恢复后手动 push）
 - 未跟踪 / 未提交：
-  - `README.md`（已写，未提交）
-  - `Markdown.md`（SOP 笔记，待决定去留）
-  - `docs/evidence/`（两个 editor log 的 txt，**还没被忽略**，status 里显示 ??）
-  - `docs/WORKFLOW.md`、`docs/STATUS.md`（本文件，未提交）
+  - `Assets/Fonts/仿宋_GB2312 SDF.asset`、`Assets/Scenes/Battle.unity`（M：字体补「：」字形 + HUD 文字加粗，未提交）
+  - `Markdown.md`（?? SOP 笔记，待决定去留）
+  - `docs/evidence/`（3 个 editor log 的 txt，**还没被忽略**，status 里显示 ??）
 
 ## 最近备份
 
-- 无。首次备份：`git bundle create E:/backup/arkinght-replica-YYYYMMDD.bundle --all`
+- 2026-12-26 18:33：`E:/backup/arkinght-replica-20261226.bundle`（4.8M，verify 通过，含 main @ e9fc71c）
 
 ## 待办（卫生 / 非阻塞）
 
