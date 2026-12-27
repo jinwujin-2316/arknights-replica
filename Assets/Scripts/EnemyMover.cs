@@ -6,11 +6,11 @@ public class EnemyMover : MonoBehaviour
 {
     [Header("Enemy")]
     public Vector3[] path = new Vector3[]
-   {new Vector3(0f, 0.5f, 0f),
-    new Vector3(2f, 0.5f, 0f),
-    new Vector3(5f, 0.5f, 5f),
-    new Vector3(6f, 0.5f, 2f),
-    new Vector3(6f, 0.5f, 4f)};
+   {new Vector3(0.5f, 0.5f, 0.5f),
+    new Vector3(5.5f, 0.5f, 0.5f),
+    new Vector3(5.5f, 0.5f, 3.5f),
+    new Vector3(11.5f, 0.5f, 3.5f),
+    new Vector3(11.5f, 0.5f, 7.5f)};
     [SerializeField] private float speed = 2f;
     private int nextIndex = 1;   // path[0] 是出生点，所以从 1 开始走
     private float distance;

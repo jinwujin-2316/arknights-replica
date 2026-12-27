@@ -86,26 +86,44 @@ public class DeployManager : MonoBehaviour
 
 
         //点击地面后输出的内容
-        Vector3 hitPoint = hit.point;
-        Vector3 spawnPos = new Vector3(cellCenter.x, hitPoint.y, cellCenter.z) + Vector3.up * halfHeight;
+        //Vector3 hitPoint = hit.point;
+        //Vector3 spawnPos = new Vector3(cellCenter.x, hitPoint.y, cellCenter.z) + Vector3.up * halfHeight;
+        Vector3 spawnPos = cellCenter + Vector3.up * halfHeight;
 
-                  //该格子被占用了
-        if (map.GetTile(cell) != TileState.Empty)
+        if (!map.InBounds(cell))
         {
-            Debug.Log("格子已占用，不能建造");
+            Debug.Log($"格子{cell}超出地图");
+            return;
+        }
+
+
+        //该格子被占用了
+        var tile = map.GetTile(cell);
+        if (tile != TileState.Empty)
+        {
+            string reason = tile switch
+            {
+                TileState.Occupied =>"已有干员占用",
+                TileState.Path => "是怪物路径",   //没人用Path
+                TileState.Blocked  =>"地形障碍",
+                _                  =>"不可建造"
+
+            };
+            Debug.Log($"格子{cell}{reason}");
             return;   //  占用，不能放
         }
         if (nowCast < outCast)
         {
             Debug.Log("费用不足");
             return;
-        }else{
+        }
             Instantiate(zhanweifu, spawnPos, Quaternion.identity);
             map.SetTile(cell, TileState.Occupied);
+
             nowCast -= outCast;
             RefreshUI();
             Debug.Log($"部署成功: {spawnPos}，当前费用:{nowCast}");
-        }
+        
 
         
 

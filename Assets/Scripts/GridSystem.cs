@@ -4,22 +4,29 @@ public class GridSystem : MonoBehaviour
 {
     [Header("rule")]
     public int width = 12;
-    public int height = 10;
+    public int height = 8;
     public float cellSize = 1f;
 
     public GridMap Map { get; private set; }
 
     private void Awake()
     {
-        Map = new GridMap(width, height, cellSize);
+        Map = new GridMap(width, height, cellSize,transform);
     }
 
-    public Vector2Int? ScreenToCell(Camera cam, Vector3 screenPos, float groundY = 0f)
+
+
+
+    //仅适用于平地，有高低差时会报错，
+    public Vector2Int? ScreenToCell(Camera cam, Vector3 screenPos)
     {
         if (cam == null || Map == null) return null;
 
         Ray ray = cam.ScreenPointToRay(screenPos);
         if (Mathf.Abs(ray.direction.y) < 1e-6f) return null;
+
+        float groundY = transform.position.y;
+
 
         float t = (groundY - ray.origin.y) / ray.direction.y;
         if (t < 0f || float.IsInfinity(t)) return null;
@@ -38,9 +45,17 @@ public class GridSystem : MonoBehaviour
         // 网格线
         Gizmos.color = new Color(1f, 1f, 1f, 0.25f);
         for (int x = 0; x <= w; x++)
-            Gizmos.DrawLine(new Vector3(x * cs, 0, 0), new Vector3(x * cs, 0, h * cs));
+        {
+            Vector3 p1 = transform.TransformPoint(new Vector3(x * cs, 0, 0));
+            Vector3 p2 = transform.TransformPoint(new Vector3(x * cs, 0, h * cs));
+            Gizmos.DrawLine(p1, p2);
+        }
         for (int y = 0; y <= h; y++)
-            Gizmos.DrawLine(new Vector3(0, 0, y * cs), new Vector3(w * cs, 0, y * cs));
+        {
+            Vector3 p1 = transform.TransformPoint(new Vector3(0, 0, y * cs));
+            Vector3 p2 = transform.TransformPoint(new Vector3(w * cs, 0, y * cs));
+            Gizmos.DrawLine(p1, p2);
+        }
 
         if (Map == null) return;
 
@@ -65,23 +80,6 @@ public class GridSystem : MonoBehaviour
         TileState.Blocked => new Color(0.4f, 0.4f, 0.4f, 0.6f),
         _ => Color.white
     };
-    void Update()
-    {
-        if (Map == null) return;
-        for (int x = 0; x <= Map.Width; x++)
-            Debug.DrawLine(new Vector3(x * Map.CellSize, 0, 0),
-                           new Vector3(x * Map.CellSize, 0, Map.Height * Map.CellSize),
-                           Color.white);
-        for (int y = 0; y <= Map.Height; y++)
-            Debug.DrawLine(new Vector3(0, 0, y * Map.CellSize),
-                           new Vector3(Map.Width * Map.CellSize, 0, y * Map.CellSize),
-                           Color.white);
-    }
 
-
-
-
-
-    
 
 }
