@@ -49,16 +49,16 @@ L2 可玩 Demo 已达成（部署 / 敌人路径 / 防线 / HUD / 失败 / R 重
 ## 仓库状态（管家收尾时更新）
 
 - 分支：`main`
-- 最近提交：`39b1fe5 feat: 网格系统落地——GridSystem/GridMap 网格与状态，部署按格点吸附并占用`
+- 最近提交：`afc40c1 fix: 修正 GridMap 坐标变换/路径对齐与拒绝分支 + DEVLOG 条目`
 - tag：无
 - 远端：`origin` = https://github.com/jimwujin-2316/arknights-replica.git（**未推送**，网络恢复后手动 push）
 - 未跟踪 / 未提交：
   - `Markdown.md`（?? SOP 笔记，待决定去留）
-  - `docs/evidence/`（5 个 editor log 的 txt，**还没被忽略**，status 里显示 ??；截图 2 张已入库）
+  - `docs/evidence/`（6 个 editor log 的 txt，**还没被忽略**，status 里显示 ??；截图 3 张已入库）
 
 ## 最近备份
 
-- 2026-12-27 12:20：`E:/backup/arkinght-replica-20261227.bundle`（5.3M，verify 通过，含 main @ 39b1fe5）
+- 2026-12-27 17:30：`E:/backup/arkinght-replica-20261227.bundle`（5.3M，verify 通过，含 main @ afc40c1）
 
 ## 待办（卫生 / 非阻塞）
 
