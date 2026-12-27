@@ -112,8 +112,9 @@
 3、Unity塔防RTS网格建造系统：从坐标转换到放置判定的完整实现
 https://blog.csdn.net/weixin_33976326/article/details/169722524?ops_request_misc=elastic_search_misc&request_id=a42dd8cf2aa191462e2780da41849972&biz_id=0&utm_medium=distribute.pc_search_result.none-task-blog-2~all~ElasticSearch~search_v2-28-169722524-null-null.142%5ev102%5epc_search_result_base2&utm_term=unity%E7%BD%91%E6%A0%BC%E6%94%BE%E7%BD%AE%E6%96%B9%E5%9D%97%E4%BD%93
 4、Unity网格放置系统：2D3D通用的高性能空间抽象层设计
-https://blog.csdn.net/weixin_30405507/article/details/161280646?ops_request_misc=&request_id=&biz_id=102&utm_term=2d3d%E9%80%9A%E7%94%A8&utm_medium=distribute.pc_search_result.none-task-blog-2~all~sobaiduweb~default-0-161280646.142%5Ev102%5Epc_search_result_base5#1
+原文链接：https://blog.csdn.net/weixin_30405507/article/details/161280646
 5、https://discussions.unity.com/t/3d-tilemap/121545?filter=activity#1
+
 #### 参考摘要1：(参考搜索的12)
 **问题一**：“我们场景和摄像机，摄像机并不是垂直于场景，它实际上和场景的X、Y平面呈一个60度夹角的关系，而角色，因为我们要展现角色，肯定是对着场景，对着摄像机，它是垂直于场景的方向的，通过简单的几何关系可以得出场景的X、Y平面和角色的夹角实际上是30度，也就是说我们的角色并不是站在场景上，而是斜躺在场景上，或者说是躺在场景上。”
 **确定点**：确定的地图倾角（与相机成60度）和干员倾角（干员需要垂直于摄像头，与场景倾角30度），且在演示图中不是正切视角，需要再次确认。
@@ -124,11 +125,55 @@ https://blog.csdn.net/weixin_30405507/article/details/161280646?ops_request_misc
 我们也会除了刚才的tint color之外提供一些后处理的选项，包括color grading和Bloom等等，让美术工作人员能通过他们的努力使我们整个场景3D和2D更加协调。未来我们也会探索更多的方式融合这一特殊的画面表现。
 《明日方舟》3D和2D结合的方案我们首先使用了PBR的渲染和工作流去处理这个3D模型的场景。然后对于2D的角色，我们使用Spinn的骨骼化软件，使用unlit的shader去处理。
 #### 参考摘要2：（参考搜索3）
-
+1.不用 Unity 的 Grid 组件直接开干
+2.一般用一维数组加索引换算，地图宽 width 、高 height ，坐标 (x, y) 对应 index = y * width + x 
+3.一个格子能不能放，要同时满足：在边界内、地形可建造、没有被占用、不封死路径。前三个是 O(1) 查表，第四个是 O(格子数) 的连通性检查。为了性能，连通性检查不要每次鼠标移动都跑，只在「其他三个条件都通过」之后再跑，而且可以缓存上一次的结果。
+4.格子高亮之外，还要有一个建筑本体的幽灵预览，让玩家看到放下去长什么样。做法是把建筑预制体实例化一份，把所有 Renderer 的材质换成半透明版本，禁用所有碰撞体和脚本。旋转时同步旋转这个幽灵。
 #### 参考摘要3：（参考搜索4）
+**第一部分**：
+|步骤	|操作	|耗时	|关键控制点|
+|1. 预检测（Pre-Detect）	|检查鼠标是否在UI上、是否按住Ctrl等修饰键	|<0.01ms	|避免后续所有计算|
+|2. 空间映射（Space Mapping）	|将鼠标屏幕坐标→视锥体近/远平面点→求交于网格平面	|0.05ms	|用 Camera.ViewportToWorldPoint 替代 ScreenPointToRay ，减少射线计算|
+|3. 格子定位（Cell Locating）	|WorldToGrid 计算逻辑坐标，查 Dictionary 获取 GridCell	|0.02ms|	结果缓存到 _lastHoveredCell ，避免Update中重复计算
+|4. 合法性校验（Validation）	|检查 cell.state != Blocked 、 !cell.isOccupied 、 prefab.size <= cell.availableSpace	|0.03ms|	availableSpace 是 GridCell 属性，记录剩余可占体积（如2x1格子放1x1沙发后剩1x1）|
+|5. 预览渲染（Preview Render）	|实例化预览Prefab（无Collider、无物理），设置半透明材质	|0.1ms|	预览Prefab提前 Resources.Load 并 Instantiate 一次，后续 SetActive(true/false) 复用|
+|6. 确认提交（Commit）	|Input.GetMouseButtonUp(0) 时，才执行 Instantiate 真实物体	|0.5ms|	真实物体带完整Collider、脚本、动画，此时才生成|
+|7. 状态同步（Sync State）	|更新 GridCell.items 、广播 OnCellChanged 事件、刷新UI计数器	|0.05ms|	用 UnityEvent<GridCell> 而非 SendMessage ，避免反射开销|
+**第二部分**:
+5.1 必须手写的5个核心类（附关键代码段）
+GridSpace.cs ：世界原点与格子尺寸的权威来源，必须挂载到空GameObject上，且场景中唯一。
+GridManager.cs ：格子数据的管家， Dictionary 必须用 [SerializeField] private Dictionary<Vector3Int, GridCell> _activeCells; 并配合 OnEnable/OnDisable 做持久化。
+PlacementController.cs ：输入中枢，必须监听 InputSystem 的 InputAction ，而非 Input.GetKey ，为后续手柄/VR支持留接口。
+ValidationRules.cs ：校验规则集，用ScriptableObject配置，支持热更。
+lantGrowthSystem.cs ：生长引擎，必须用 DontDestroyOnLoad ，确保跨场景植物继续生长。
+5.2 可以复用的3个资产（强烈推荐）
+GridCellPreview.prefab ：预览用空物体，带 GridCellPreviewRenderer 脚本，控制材质透明度和缩放。
+PlacementUI.prefab ：UI面板，含物品选择栏、旋转按钮、数量输入框，用 UI Toolkit 开发，响应式布局。
+GridDebugDrawer.cs ：编辑器扩展， OnSceneGUI 中绘制格子边框和状态标签，调试时打开，发布时自动剔除。
+5.3 新手必踩的7个坑（血泪总结）
+坑： GridSpace.worldOrigin 设在(0,0,0)，结果格子全在负坐标区， Dictionary 哈希冲突激增
+→ 解决： worldOrigin 设为场景中心，或 gridSize 为奇数时， worldOrigin = new Vector3(-(gridSize.x-1)/2f * cellSize.x, 0, -(gridSize.z-1)/2f * cellSize.z) 。
+坑： GridCell 用class而非struct，导致 Dictionary 中值类型复制，修改不生效
+→ 解决：严格用 struct ，且所有字段 public ，避免封装带来的间接访问。
+坑：种植系统用 InvokeRepeating 更新生长，场景卸载后 Invoke 残留，报NullReference
+→ 解决： PlantGrowthSystem 用 Coroutine ， StopAllCoroutines() 在 OnDisable 中调用。
+坑：建造系统扫描邻居时，用 GetNeighbors 获取8方向，但3D中漏掉上下层（Y±1）
+→ 解决： GetNeighbors 必须传入 includeY: true ，或手写6方向循环（X±1,Y±1,Z±1）。
+坑：预览物体用 Instantiate 每帧创建，1000帧后内存暴涨，Profiler显示 MonoBehaviour 实例数破万
+→ 解决：预览物体池化， ObjectPool<PreviewInstance> 管理， Get/Release 复用。
+坑： GridManager 未做线程安全，多人联机时 Dictionary 并发修改崩溃
+→ 解决：单机项目忽略；联机项目改用 ConcurrentDictionary ，或所有格子操作走主线程 MainThreadDispatcher 。
+坑： ItemData ScriptableObject中 size 字段设为(0,0,0)， CanPlaceAt 除零异常
+→ 解决： ItemData 的 OnValidate 中强制校验：
 
-
-操作步骤：
+### 实际任务及完成
+```
+生成坐标时发现格子默认(0,0,0)启动，地图一块用的方位是零点居中的，进行了调整。
+GridMap负责格子和世界坐标的切换，system负责实际生成
+DelpoyManager添加了GridMap的坐标系统，固定了部署后的位置，同时修复了部署后会重叠的问题
+依旧存在的问题：敌人的坐标修改失败，疑似是缓存在unity的数据影响了。
+————2026.12.17  12:20
+```
 
 
 

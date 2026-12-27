@@ -1,19 +1,20 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 using TMPro;
 using UnityEngine.SceneManagement;
 
 public class DeployManager : MonoBehaviour
 {
     [Header("Cast")]
-    [SerializeField] private int fristCast = 10;
+    [SerializeField] private int firstCast = 10;
     [SerializeField] private int outCast = 3;
     private int nowCast = 0;
 
 
     [Header("zhanwei")]
     [SerializeField] private GameObject zhanweifu;
-    [SerializeField] private string layer = "Ground";
+    [SerializeField] private LayerMask groundMask;
     [SerializeField] private float halfHeight = 0.4f;
 
 
@@ -21,7 +22,7 @@ public class DeployManager : MonoBehaviour
     [SerializeField] private int blood = 3;
     private bool gameOver;
     [SerializeField] private EnemyMover enemyMover;
-    private int AllenemyNum = 0;
+    private int totalEnemy = 0;
     private int DeadEnemyNum = 0;
     private int ArrivedEnemyNum = 0;
     private int KilledEnemyNum = 0;
@@ -33,13 +34,20 @@ public class DeployManager : MonoBehaviour
     [SerializeField] private TMP_Text enemyText;
     [SerializeField] private TMP_Text castText;
     [SerializeField] private TMP_Text gameOverText;
+    [SerializeField] private GridSystem gridSystem;
 
-   
+    [Header("Refs")]
+    [SerializeField] private Camera mainCam;   // 放到 [Header("Refs")] 区块
+
+    void Awake()
+    {
+        if (mainCam == null) mainCam = Camera.main;
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-          nowCast = fristCast;
+          nowCast = firstCast;
           RefreshUI();
     }
 
@@ -55,32 +63,48 @@ public class DeployManager : MonoBehaviour
         //点击鼠标左键
         if (Mouse.current == null) return;
         if (!Mouse.current.leftButton.wasPressedThisFrame) return;
+        
+        //UI屏蔽
+        if(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(-1)) return;
+
         //鼠标屏幕坐标 = 从输入系统读
         //射线 = 主相机.从屏幕点生成射线(鼠标屏幕坐标)
         Vector3 mousePosition = Mouse.current.position.ReadValue();
-        Ray ray = Camera.main.ScreenPointToRay(mousePosition);
+        Ray ray = mainCam.ScreenPointToRay(mousePosition);
 
         //没点到地面返回
-        if (!Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, LayerMask.GetMask(layer)))
+        if (!Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, groundMask))
         {
             Debug.Log("未命中地面");
             return;
         }
 
+        //地面格子制作（世界点→格子）
+        GridMap map = gridSystem.Map;
+        Vector2Int cell = map.WorldToCell(hit.point);
+        Vector3 cellCenter = map.CellToWorld(cell);
+
+
         //点击地面后输出的内容
         Vector3 hitPoint = hit.point;
-        Vector3 spawnPos = hitPoint + Vector3.up * halfHeight;
+        Vector3 spawnPos = new Vector3(cellCenter.x, hitPoint.y, cellCenter.z) + Vector3.up * halfHeight;
+
+                  //该格子被占用了
+        if (map.GetTile(cell) != TileState.Empty)
+        {
+            Debug.Log("格子已占用，不能建造");
+            return;   //  占用，不能放
+        }
         if (nowCast < outCast)
         {
             Debug.Log("费用不足");
             return;
-        }
-        else
-        {
-            nowCast -= outCast;
+        }else{
             Instantiate(zhanweifu, spawnPos, Quaternion.identity);
-            Debug.Log($"部署成功: {spawnPos}，当前费用:{nowCast}");
+            map.SetTile(cell, TileState.Occupied);
+            nowCast -= outCast;
             RefreshUI();
+            Debug.Log($"部署成功: {spawnPos}，当前费用:{nowCast}");
         }
 
         
@@ -109,7 +133,7 @@ public class DeployManager : MonoBehaviour
             EnemyMover newEnemy = Instantiate(enemyMover, enemyMover.path[0], Quaternion.identity);
             newEnemy.SetManager(this);
             Debug.Log("生成敌人");
-            AllenemyNum += 1;
+            totalEnemy += 1;
             RefreshUI();
         }
     }
@@ -122,8 +146,8 @@ public class DeployManager : MonoBehaviour
         bloodText.text = "防线：" + blood;
         castText.text = "费用：" + nowCast;
         DeadEnemyNum = ArrivedEnemyNum  + KilledEnemyNum;
-        enemyText.text = "敌人数" + DeadEnemyNum + "/" + AllenemyNum;
-        if (blood == 0)
+        enemyText.text = "敌人数" + DeadEnemyNum + "/" + totalEnemy;
+        if (blood <= 0)
         {
             gameOverText.text = "GAME  OVER";
             gameOverText.gameObject.SetActive(true);
@@ -138,8 +162,12 @@ public class DeployManager : MonoBehaviour
         blood -= 1;
         ArrivedEnemyNum += 1;
         Debug.Log($"敌人到达，剩余生命: {blood}");
-        if (blood <= 0) { gameOver = true; Debug.Log("游戏结束"); }
-        GameEnd();
+        if (blood <= 0)
+        {
+            gameOver = true;
+            GameEnd();
+            Debug.Log("游戏结束");
+        }
         RefreshUI();
     }
 
