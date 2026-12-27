@@ -15,12 +15,17 @@ public class EnemyMover : MonoBehaviour
     private int nextIndex = 1;   // path[0] 是出生点，所以从 1 开始走
     private float distance;
 
+    [Header("HP")]
+    [SerializeField] int maxHp = 3;
+    private int currentHp;
+    private bool isDead = false;
+    //外部链接
     private DeployManager deployManager;
 
 
     private void Start()
     {
-        
+        currentHp = maxHp;
     }
 
     public void SetManager(DeployManager m)
@@ -28,6 +33,20 @@ public class EnemyMover : MonoBehaviour
         deployManager = m;  
     }
 
+    public void TakeDamage(int dmg)
+    {
+
+        if (isDead) return;
+        currentHp -= dmg;
+        Debug.Log($"受到伤害{dmg}，剩余血量{currentHp}");
+        if (currentHp <= 0)
+        {
+            deployManager.OnEnemyKilled();
+            isDead = true;
+            Destroy(gameObject);
+        }
+    }
+    
 
     void Update()
     {

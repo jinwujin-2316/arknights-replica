@@ -12,10 +12,11 @@ public class DeployManager : MonoBehaviour
     private int nowCast = 0;
 
 
-    [Header("zhanwei")]
-    [SerializeField] private GameObject zhanweifu;
+    [Header("Operator")]
+    [SerializeField] private GameObject Operator;
     [SerializeField] private LayerMask groundMask;
     [SerializeField] private float halfHeight = 0.4f;
+    [SerializeField] private OperatorDirection pendingDirection = OperatorDirection.Right;
 
 
     [Header("Blood")]
@@ -57,8 +58,11 @@ public class DeployManager : MonoBehaviour
 
         CreateEnemy();           //按空格创建敌人
         ReNew();                //按R重新开始
+        HandleDirectionInput(); //按1234转向
 
-        if(gameOver)return;
+
+
+        if (gameOver)return;
 
         //点击鼠标左键
         if (Mouse.current == null) return;
@@ -117,7 +121,13 @@ public class DeployManager : MonoBehaviour
             Debug.Log("费用不足");
             return;
         }
-            Instantiate(zhanweifu, spawnPos, Quaternion.identity);
+
+        GameObject go = Instantiate(Operator, spawnPos, Quaternion.identity);
+        OperatorUnit unit = go.GetComponent<OperatorUnit>();
+        if(unit != null)
+        {
+            unit.Init(gridSystem, pendingDirection);
+        }
             map.SetTile(cell, TileState.Occupied);
 
             nowCast -= outCast;
@@ -156,7 +166,15 @@ public class DeployManager : MonoBehaviour
         }
     }
 
-
+    //按键测试（转向按键测试)
+    private void HandleDirectionInput()
+    {
+        if (Keyboard.current == null) return;
+        if (Keyboard.current.digit1Key.wasPressedThisFrame) pendingDirection = OperatorDirection.Right;
+        if (Keyboard.current.digit2Key.wasPressedThisFrame) pendingDirection = OperatorDirection.Up;
+        if (Keyboard.current.digit3Key.wasPressedThisFrame) pendingDirection = OperatorDirection.Left;
+        if (Keyboard.current.digit4Key.wasPressedThisFrame) pendingDirection = OperatorDirection.Down;
+    }
 
     //状态转换（更新）
     private void RefreshUI()
@@ -189,6 +207,19 @@ public class DeployManager : MonoBehaviour
         RefreshUI();
     }
 
+
+    public void OnEnemyKilled()
+    {
+        KilledEnemyNum += 1;
+        Debug.Log($"敌人被击杀，累计被击杀{KilledEnemyNum}");
+        if (DeadEnemyNum == totalEnemy)
+        {
+            gameOver = true;
+            GameEnd();
+            Debug.Log("游戏结束");
+        }
+        RefreshUI();
+    }
     public void GameEnd()
     {
         if (gameOver) { Time.timeScale = 0f; return; }

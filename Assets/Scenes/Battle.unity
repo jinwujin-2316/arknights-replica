@@ -1155,11 +1155,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   firstCast: 10
   outCast: 3
-  zhanweifu: {fileID: 7374280806232339235, guid: 89632a3c40f25ec4780b0f4dfdeb9f60, type: 3}
+  Operator: {fileID: 7374280806232339235, guid: 89632a3c40f25ec4780b0f4dfdeb9f60, type: 3}
   groundMask:
     serializedVersion: 2
     m_Bits: 64
   halfHeight: 0.4
+  pendingDirection: 0
   blood: 3
   enemyMover: {fileID: -8947260816187021220, guid: 70b2dce1289fa8d4f8e47788ac344540, type: 3}
   bloodText: {fileID: 262677203}
@@ -1167,7 +1168,7 @@ MonoBehaviour:
   castText: {fileID: 1566739319}
   gameOverText: {fileID: 866284520}
   gridSystem: {fileID: 549614031}
-  mainCam: {fileID: 0}
+  mainCam: {fileID: 2067368490}
 --- !u!4 &1956691696
 Transform:
   m_ObjectHideFlags: 0
