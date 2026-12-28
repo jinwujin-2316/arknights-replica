@@ -49,16 +49,16 @@ L2 可玩 Demo 已达成（部署 / 敌人路径 / 防线 / HUD / 失败 / R 重
 ## 仓库状态（管家收尾时更新）
 
 - 分支：`main`
-- 最近提交：`348ea92 feat: 干员单位 OperatorUnit 与朝向/射程格子，敌人 HP 与受击死亡出口`
+- 最近提交：`9874587 feat: 干员自动索敌与周期攻击，敌人受击/到达双出口与剩余路程计算`
 - tag：无
 - 远端：`origin` = https://github.com/jimwujin-2316/arknights-replica.git（**未推送**，网络恢复后手动 push）
 - 未跟踪 / 未提交：
   - `Markdown.md`（?? SOP 笔记，待决定去留）
-  - `docs/evidence/`（7 个 editor log 的 txt，**还没被忽略**，status 里显示 ??；截图 3 张已入库）
+  - `docs/evidence/`（8 个 editor log 的 txt，**还没被忽略**，status 里显示 ??；截图 3 张已入库）
 
 ## 最近备份
 
-- 2026-12-27 22:12：`E:/backup/arkinght-replica-20261227.bundle`（5.7M，verify 通过，含 main @ 348ea92）
+- 2026-12-28 18:41：`E:/backup/arkinght-replica-20261228.bundle`（5.7M，verify 通过，含 main @ 9874587）
 
 ## 待办（卫生 / 非阻塞）
 
