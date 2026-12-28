@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 
@@ -19,6 +18,7 @@ public class EnemyMover : MonoBehaviour
     [SerializeField] int maxHp = 3;
     private int currentHp;
     private bool isDead = false;
+    public bool IsDead => isDead;
     //外部链接
     private DeployManager deployManager;
 
@@ -28,10 +28,38 @@ public class EnemyMover : MonoBehaviour
         currentHp = maxHp;
     }
 
-    public void SetManager(DeployManager m)
+    
+    
+
+    void Update()
     {
-        deployManager = m;  
+        if (isDead) return;
+        //终点判定
+        bool flowControl = OnReachedEnd();
+        if (!flowControl)
+        {
+            return;
+        }
+        MoveToNext();
+
     }
+
+
+    //自己引用部分
+    private bool OnReachedEnd()
+    {
+        if (nextIndex >= path.Length)
+        {
+            if (deployManager != null)
+            {
+                deployManager.OnEnemyReached(this);
+            }
+            Destroy(gameObject);
+            return false;
+        }
+        return true;
+    }
+
 
     public void TakeDamage(int dmg)
     {
@@ -41,34 +69,46 @@ public class EnemyMover : MonoBehaviour
         Debug.Log($"受到伤害{dmg}，剩余血量{currentHp}");
         if (currentHp <= 0)
         {
-            deployManager.OnEnemyKilled();
             isDead = true;
+            if (deployManager != null) 
+            { deployManager.OnEnemyKilled(this); }
             Destroy(gameObject);
         }
     }
-    
 
-    void Update()
+    private void MoveToNext()
     {
-        if (nextIndex >= path.Length)
-        {
-            //通知给manger
-            if(deployManager != null)
-            {
-                deployManager.OnEnemyReached();
-            }
-            Destroy(gameObject);
-            return;
-        }
+        //逐帧移动
         Vector3 nextWay = path[nextIndex];
         transform.position = Vector3.MoveTowards(transform.position, nextWay, speed * Time.deltaTime);
 
+        //到达判定（下一关路径点
         distance = Vector3.Distance(transform.position, nextWay);
         if (distance < 0.05f)
         {
             nextIndex = nextIndex + 1;
         }
-    
-        
     }
+
+    //外部引用部分
+    public void SetManager(DeployManager m)
+    {
+        deployManager = m;
+    }
+
+    public float GetRemainingDistance()
+    {
+        if(path == null ||path.Length ==0) return 0f;
+        if(isDead) return float.PositiveInfinity;
+        if(nextIndex >= path.Length) return 0f;
+
+        int start = nextIndex < 0 ? 0 : nextIndex;
+
+
+        float dist = Vector3.Distance(transform.position, path[start]);
+        for (int i = 0; i < path.Length - 1; i++) 
+            { dist += Vector3.Distance(path[i], path[i + 1]); }
+        return dist;
+    }
+
 }

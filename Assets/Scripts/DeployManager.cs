@@ -1,7 +1,8 @@
-using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.EventSystems;
+using System.Collections.Generic;
 using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class DeployManager : MonoBehaviour
@@ -9,7 +10,7 @@ public class DeployManager : MonoBehaviour
     [Header("Cast")]
     [SerializeField] private int firstCast = 10;
     [SerializeField] private int outCast = 3;
-    private int nowCast = 0;
+    private int currentCast = 0;
 
 
     [Header("Operator")]
@@ -40,6 +41,14 @@ public class DeployManager : MonoBehaviour
     [Header("Refs")]
     [SerializeField] private Camera mainCam;   // 放到 [Header("Refs")] 区块
 
+
+
+
+
+    public List<EnemyMover> EnemyObject = new List<EnemyMover>(); 
+
+
+
     void Awake()
     {
         if (mainCam == null) mainCam = Camera.main;
@@ -48,7 +57,7 @@ public class DeployManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-          nowCast = firstCast;
+          currentCast = firstCast;
           RefreshUI();
     }
 
@@ -62,14 +71,53 @@ public class DeployManager : MonoBehaviour
 
 
 
-        if (gameOver)return;
 
+        Deploy();
+        
+
+        
+
+    }
+    //点击
+    public void ReNew()
+    {
+        //点击R重新开始游戏
+        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+        {
+            Time.timeScale = 1f; // 先恢复时间
+            //先获取当前活动场景的构建索引，再重载它
+            Scene currentScene = SceneManager.GetActiveScene();
+            SceneManager.LoadScene(currentScene.buildIndex);
+            Debug.Log("重新开始成功");
+        }
+    }
+
+    public void CreateEnemy()
+    {
+        //点击空格生成敌人
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            if (gameOver) return;
+            EnemyMover newEnemy = Instantiate(enemyMover, enemyMover.path[0], Quaternion.identity);
+            newEnemy.SetManager(this);
+            EnemyObject.Add(newEnemy);
+            Debug.Log("生成敌人");
+            totalEnemy += 1;
+            RefreshUI();
+        }
+    }
+
+
+
+    //鼠标点击部署
+    public void Deploy()
+    {
         //点击鼠标左键
         if (Mouse.current == null) return;
         if (!Mouse.current.leftButton.wasPressedThisFrame) return;
-        
+
         //UI屏蔽
-        if(EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(-1)) return;
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(-1)) return;
 
         //鼠标屏幕坐标 = 从输入系统读
         //射线 = 主相机.从屏幕点生成射线(鼠标屏幕坐标)
@@ -107,16 +155,16 @@ public class DeployManager : MonoBehaviour
         {
             string reason = tile switch
             {
-                TileState.Occupied =>"已有干员占用",
+                TileState.Occupied => "已有干员占用",
                 TileState.Path => "是怪物路径",   //没人用Path
-                TileState.Blocked  =>"地形障碍",
-                _                  =>"不可建造"
+                TileState.Blocked => "地形障碍",
+                _ => "不可建造"
 
             };
             Debug.Log($"格子{cell}{reason}");
             return;   //  占用，不能放
         }
-        if (nowCast < outCast)
+        if (currentCast < outCast)
         {
             Debug.Log("费用不足");
             return;
@@ -124,46 +172,16 @@ public class DeployManager : MonoBehaviour
 
         GameObject go = Instantiate(Operator, spawnPos, Quaternion.identity);
         OperatorUnit unit = go.GetComponent<OperatorUnit>();
-        if(unit != null)
+        if (unit != null)
         {
-            unit.Init(gridSystem, pendingDirection);
+            unit.Init(gridSystem, pendingDirection, this);
         }
-            map.SetTile(cell, TileState.Occupied);
+        map.SetTile(cell, TileState.Occupied);
 
-            nowCast -= outCast;
-            RefreshUI();
-            Debug.Log($"部署成功: {spawnPos}，当前费用:{nowCast}");
-        
+        currentCast -= outCast;
+        RefreshUI();
+        Debug.Log($"部署成功: {spawnPos}，当前费用:{currentCast}");
 
-        
-
-    }
-    //点击
-    public void ReNew()
-    {
-        //点击R重新开始游戏
-        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
-        {
-            Time.timeScale = 1f; // 先恢复时间
-            //先获取当前活动场景的构建索引，再重载它
-            Scene currentScene = SceneManager.GetActiveScene();
-            SceneManager.LoadScene(currentScene.buildIndex);
-            Debug.Log("重新开始成功");
-        }
-    }
-
-    public void CreateEnemy()
-    {
-        //点击空格生成敌人
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-        {
-            if (gameOver) return;
-            EnemyMover newEnemy = Instantiate(enemyMover, enemyMover.path[0], Quaternion.identity);
-            newEnemy.SetManager(this);
-            Debug.Log("生成敌人");
-            totalEnemy += 1;
-            RefreshUI();
-        }
     }
 
     //按键测试（转向按键测试)
@@ -180,48 +198,73 @@ public class DeployManager : MonoBehaviour
     private void RefreshUI()
     {
         bloodText.text = "防线：" + blood;
-        castText.text = "费用：" + nowCast;
+        castText.text = "费用：" + currentCast;
         DeadEnemyNum = ArrivedEnemyNum  + KilledEnemyNum;
         enemyText.text = "敌人数" + DeadEnemyNum + "/" + totalEnemy;
-        if (blood <= 0)
+        if (gameOver)
         {
-            gameOverText.text = "GAME  OVER";
+            gameOverText.text = blood <=0?"GAME  OVER" :"GAME  WIN";
             gameOverText.gameObject.SetActive(true);
         }
         else { gameOverText.gameObject.SetActive(false); }
+
     }
 
-    public void OnEnemyReached()
+    public void OnEnemyReached(EnemyMover enemy)
     {
+        if(!EnemyObject.Remove(enemy)) return;     //判重
         //扣血然后判定是否结束
         if (gameOver) return;
         blood -= 1;
         ArrivedEnemyNum += 1;
         Debug.Log($"敌人到达，剩余生命: {blood}");
+
+        GameOutCome();
+        RefreshUI();
+    }
+
+
+    public void OnEnemyKilled(EnemyMover enemy)
+    {  
+        if(!EnemyObject.Remove(enemy)) return;
+
+        KilledEnemyNum += 1;
+        Debug.Log($"敌人被击杀，累计被击杀{KilledEnemyNum}");
+        DeadEnemyNum = ArrivedEnemyNum + KilledEnemyNum;
+
+        GameOutCome();
+        RefreshUI();
+
+        
+    }
+    public void GameEnd()
+    {
+        if (gameOver) { Time.timeScale = 0f; return; }
+    }
+
+
+    public void GameOutCome()
+    {
+        if (gameOver) return;
+        DeadEnemyNum = ArrivedEnemyNum + KilledEnemyNum;
         if (blood <= 0)
         {
             gameOver = true;
             GameEnd();
             Debug.Log("游戏结束");
         }
-        RefreshUI();
-    }
-
-
-    public void OnEnemyKilled()
-    {
-        KilledEnemyNum += 1;
-        Debug.Log($"敌人被击杀，累计被击杀{KilledEnemyNum}");
-        if (DeadEnemyNum == totalEnemy)
+        else if (blood > 0 && DeadEnemyNum == totalEnemy && totalEnemy != 0)
         {
             gameOver = true;
             GameEnd();
-            Debug.Log("游戏结束");
+            Debug.Log("游戏获胜");
         }
-        RefreshUI();
+        
     }
-    public void GameEnd()
-    {
-        if (gameOver) { Time.timeScale = 0f; return; }
-    }
+
+
+
 }
+
+
+
