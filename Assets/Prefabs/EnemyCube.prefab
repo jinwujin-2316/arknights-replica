@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 9114327764650923704}
   - component: {fileID: 6670381598964248328}
   - component: {fileID: 13711412894116509}
-  - component: {fileID: -8947260816187021220}
+  - component: {fileID: -4953078532928637265}
   m_Layer: 0
   m_Name: EnemyCube
   m_TagString: Untagged
@@ -109,7 +109,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &-8947260816187021220
+--- !u!114 &-4953078532928637265
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -121,10 +121,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e2dc29833c8b014389464b856accc1b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  data: {fileID: 11400000, guid: e80b326c35b1fa547b0f8542edce5edf, type: 2}
   path:
   - {x: 0.5, y: 0.5, z: 0.5}
   - {x: 5.5, y: 0.5, z: 0.5}
   - {x: 5.5, y: 0.5, z: 3.5}
   - {x: 11.5, y: 0.5, z: 3.5}
   - {x: 11.5, y: 0.5, z: 7.5}
-  speed: 2

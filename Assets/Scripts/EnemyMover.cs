@@ -4,18 +4,17 @@ using UnityEngine;
 public class EnemyMover : MonoBehaviour
 {
     [Header("Enemy")]
+    [SerializeField] private EnemyData data;
     public Vector3[] path = new Vector3[]
    {new Vector3(0.5f, 0.5f, 0.5f),
     new Vector3(5.5f, 0.5f, 0.5f),
     new Vector3(5.5f, 0.5f, 3.5f),
     new Vector3(11.5f, 0.5f, 3.5f),
-    new Vector3(11.5f, 0.5f, 7.5f)};
-    [SerializeField] private float speed = 2f;
+    new Vector3(11.5f, 0.5f, 7.5f)};                //path是关卡的配置，不是敌人的基础配置
     private int nextIndex = 1;   // path[0] 是出生点，所以从 1 开始走
     private float distance;
 
     [Header("HP")]
-    [SerializeField] int maxHp = 3;
     private int currentHp;
     private bool isDead = false;
     public bool IsDead => isDead;
@@ -25,7 +24,10 @@ public class EnemyMover : MonoBehaviour
 
     private void Start()
     {
-        currentHp = maxHp;
+        if (data == null)
+        {
+            Debug.LogWarning("未绑定 EnemyData"); return; }
+            currentHp = data.MaxHp;
     }
 
     
@@ -33,6 +35,7 @@ public class EnemyMover : MonoBehaviour
 
     void Update()
     {
+        if (data == null) return;
         if (isDead) return;
         //终点判定
         bool flowControl = OnReachedEnd();
@@ -80,7 +83,7 @@ public class EnemyMover : MonoBehaviour
     {
         //逐帧移动
         Vector3 nextWay = path[nextIndex];
-        transform.position = Vector3.MoveTowards(transform.position, nextWay, speed * Time.deltaTime);
+        transform.position = Vector3.MoveTowards(transform.position, nextWay, data.Speed * Time.deltaTime);
 
         //到达判定（下一关路径点
         distance = Vector3.Distance(transform.position, nextWay);
@@ -106,7 +109,7 @@ public class EnemyMover : MonoBehaviour
 
 
         float dist = Vector3.Distance(transform.position, path[start]);
-        for (int i = 0; i < path.Length - 1; i++) 
+        for (int i = start; i < path.Length - 1; i++) 
             { dist += Vector3.Distance(path[i], path[i + 1]); }
         return dist;
     }

@@ -1162,13 +1162,14 @@ MonoBehaviour:
   halfHeight: 0.4
   pendingDirection: 0
   blood: 3
-  enemyMover: {fileID: -8947260816187021220, guid: 70b2dce1289fa8d4f8e47788ac344540, type: 3}
+  enemyMover: {fileID: -4953078532928637265, guid: 70b2dce1289fa8d4f8e47788ac344540, type: 3}
   bloodText: {fileID: 262677203}
   enemyText: {fileID: 662964726}
   castText: {fileID: 1566739319}
   gameOverText: {fileID: 866284520}
   gridSystem: {fileID: 549614031}
   mainCam: {fileID: 2067368490}
+  EnemyObject: []
 --- !u!4 &1956691696
 Transform:
   m_ObjectHideFlags: 0

@@ -16,21 +16,11 @@ public class OperatorUnit : MonoBehaviour
 {
     [Header("direction")]
     [SerializeField] private OperatorDirection direction = OperatorDirection.Right;
-
-    [Header("Basic")]
-    [SerializeField] private float attackInterval = 1f;
+    [SerializeField] private OperatorData data;
     private float cooldown = 1f;
-    [SerializeField] private int damage =1;
 
 
-    //攻击范围
-    private static readonly Vector2Int[] baseOffsets =
-    {
-        new Vector2Int(0 , 0),      // 自身格
-        new Vector2Int(1 , 0),      //正前方一格 
-        new Vector2Int(2 , 0),new Vector2Int(3 , 0),
-
-    };
+    
 
     //网格系统
     private GridSystem gridSystem;
@@ -55,12 +45,12 @@ public class OperatorUnit : MonoBehaviour
     {
         //计算是否越界
         var result = new List<Vector2Int>();                //返回格子坐标
-        if (gridSystem == null || Map ==null) return result;            //空引用防御
+        if (gridSystem == null || Map ==null || data == null) return result;            //空引用防御
 
         Vector2Int anchor = Map.WorldToCell(transform.position);        //世界坐标转换到当前格子（旋转的支点）
         int steps = ((int)direction % 4 + 4) % 4;                       //非负取整（安全保险）
 
-        foreach (var offset in baseOffsets)
+        foreach (var offset in data.RangeOffsets)
         {
             //射程偏移表
             Vector2Int rotated = RotateCCW(offset, steps);//逆旋
@@ -82,7 +72,7 @@ public class OperatorUnit : MonoBehaviour
     private void OnDrawGizmos()
     {
         //scece视图高亮显示
-        if(gridSystem == null|| Map == null) return;
+        if(gridSystem == null|| Map == null ||data == null) return;
 
         var cells = GetRangeCells();
         Gizmos.color = Color.yellow;
@@ -95,21 +85,31 @@ public class OperatorUnit : MonoBehaviour
 
     public  void Attack()
     {
+        if (data == null) return;
 
+        cooldown = data.AttackInterval;
         EnemyMover target = FindTarget();
         if (target == null) return;        // 射程内没敌人
 
-        target.TakeDamage(damage);   // 打
+        target.TakeDamage(data.Damage);   // 打
         
     }
 
-
+    private void Awake()
+    {
+        if (data == null)
+        {
+            Debug.LogWarning($"{name}: 未绑定 OperatorData，射程/伤害将不可用", this);
+        }
+    }
     private void Update()
     {
+        if (data == null) return;
 
         cooldown -= Time.deltaTime;
         if (cooldown > 0f) return;          // 冷却中
-        cooldown = attackInterval;
+
+        cooldown = data.AttackInterval;
         Attack();
     }
 
@@ -132,7 +132,7 @@ public class OperatorUnit : MonoBehaviour
             return lockedTarget;
 
         EnemyMover best = null;
-        float bestDistSq = float.PositiveInfinity;
+        float bestRemain = float.PositiveInfinity;      //按剩余路程，选离开终点最近的
         Vector3 selfPos = transform.position;
 
         // 2. 遍历所有敌人
@@ -142,10 +142,10 @@ public class OperatorUnit : MonoBehaviour
 
             float remain = enemy.GetRemainingDistance();
             // 3. 用距离平方比较，避免每帧 sqrt
-            if (remain < bestDistSq)
+            if (remain < bestRemain)
             {
                 best = enemy;
-                bestDistSq = remain;
+                bestRemain = remain;
             }
         }
         lockedTarget = best;
