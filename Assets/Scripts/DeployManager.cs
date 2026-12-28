@@ -9,12 +9,13 @@ public class DeployManager : MonoBehaviour
 {
     [Header("Cast")]
     [SerializeField] private int firstCast = 10;
-    [SerializeField] private int outCast = 3;
     private int currentCast = 0;
 
 
     [Header("Operator")]
-    [SerializeField] private GameObject Operator;
+    [SerializeField] private GameObject[] operatorPrefabs = new GameObject[2];
+    [SerializeField] private int currentIndex;          
+
     [SerializeField] private LayerMask groundMask;
     [SerializeField] private float halfHeight = 0.4f;
     [SerializeField] private OperatorDirection pendingDirection = OperatorDirection.Right;
@@ -69,7 +70,7 @@ public class DeployManager : MonoBehaviour
         ReNew();                //按R重新开始
         HandleDirectionInput(); //按1234转向
 
-
+        CutOperator();
 
 
         Deploy();
@@ -149,6 +150,15 @@ public class DeployManager : MonoBehaviour
         }
 
 
+
+        GameObject prefab = operatorPrefabs[currentIndex];
+        if (prefab == null) { Debug.Log("未拿到蓝图");return; }
+
+        OperatorUnit template = prefab.GetComponent<OperatorUnit>();
+        if (template == null || template.Data == null) { Debug.Log("该 prefab 没挂 OperatorUnit 或没绑 OperatorData"); return; }
+        int cost = template.Data.OutCast;
+
+
         //该格子被占用了
         var tile = map.GetTile(cell);
         if (tile != TileState.Empty)
@@ -164,13 +174,20 @@ public class DeployManager : MonoBehaviour
             Debug.Log($"格子{cell}{reason}");
             return;   //  占用，不能放
         }
-        if (currentCast < outCast)
+
+        if (currentCast < cost)
         {
             Debug.Log("费用不足");
             return;
         }
 
-        GameObject go = Instantiate(Operator, spawnPos, Quaternion.identity);
+        if (operatorPrefabs == null || operatorPrefabs.Length == 0 || operatorPrefabs[currentIndex] == null)
+        {
+            Debug.LogError("当前没有可生成的干员预制体，请检查 Inspector 赋值！", this);
+            return;
+        }
+
+        GameObject go = Instantiate(operatorPrefabs[currentIndex], spawnPos, Quaternion.identity);
         OperatorUnit unit = go.GetComponent<OperatorUnit>();
         if (unit != null)
         {
@@ -178,7 +195,7 @@ public class DeployManager : MonoBehaviour
         }
         map.SetTile(cell, TileState.Occupied);
 
-        currentCast -= outCast;
+        currentCast -= cost;
         RefreshUI();
         Debug.Log($"部署成功: {spawnPos}，当前费用:{currentCast}");
 
@@ -193,6 +210,45 @@ public class DeployManager : MonoBehaviour
         if (Keyboard.current.digit3Key.wasPressedThisFrame) pendingDirection = OperatorDirection.Left;
         if (Keyboard.current.digit4Key.wasPressedThisFrame) pendingDirection = OperatorDirection.Down;
     }
+
+    //按键测试（切换干员）
+    public void CutOperator()
+    {
+        if (Keyboard.current == null) return;
+        if (!Keyboard.current.qKey.wasPressedThisFrame) return;
+        if (operatorPrefabs == null || operatorPrefabs.Length == 0) return;
+
+        int len = operatorPrefabs.Length;
+        int next = (currentIndex + 1) % len;
+        bool found = false;
+
+        for (int step = 0; step < len; step++)
+        {
+            if (operatorPrefabs[next] != null)
+            {
+                found = true;
+                break;
+            }
+            next = (next + 1) % len;
+        }
+        if (!found)
+        {
+            Debug.LogWarning("没有可用的 Operator");
+            return;   // 不改 currentIndex
+        }
+
+
+
+
+
+        currentIndex = next;
+        //currentIndex = (currentIndex + 1) % operatorPrefabs.Length;          // 0→1→0
+        Debug.Log($"切换干员: {operatorPrefabs[currentIndex].name} (索引 {currentIndex})");
+
+    }
+
+
+
 
     //状态转换（更新）
     private void RefreshUI()
@@ -261,7 +317,6 @@ public class DeployManager : MonoBehaviour
         }
         
     }
-
 
 
 }

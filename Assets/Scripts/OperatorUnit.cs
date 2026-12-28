@@ -19,8 +19,9 @@ public class OperatorUnit : MonoBehaviour
     [SerializeField] private OperatorData data;
     private float cooldown = 1f;
 
+    public OperatorData Data => data;
 
-    
+
 
     //Íø¸ñÏµÍ³
     private GridSystem gridSystem;

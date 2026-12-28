@@ -14,7 +14,7 @@ public class OperatorData : ScriptableObject
     [SerializeField] private string displayName = "OperatorData";
     [SerializeField] private float attackInterval = 1f;
     [SerializeField] private int damage = 1;
-
+    [SerializeField] private int outCast = 3;
 
     //¹¥»÷·¶Î§
     [SerializeField] private Vector2Int[] rangeOffsets =
@@ -31,9 +31,7 @@ public class OperatorData : ScriptableObject
     public float AttackInterval => attackInterval;
     public int Damage => damage;
     public Vector2Int[] RangeOffsets => rangeOffsets;
-
-
-
+    public int OutCast => outCast;
 
 
 }

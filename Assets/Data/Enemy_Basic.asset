@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Enemy_Basic
   m_EditorClassIdentifier: 
   displayName: "\u654C\u4EBA1\u53F7"
-  maxHp: 3
+  maxHp: 5
   speed: 1

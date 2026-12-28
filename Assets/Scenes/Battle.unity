@@ -1154,8 +1154,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   firstCast: 10
-  outCast: 3
-  Operator: {fileID: 7374280806232339235, guid: 89632a3c40f25ec4780b0f4dfdeb9f60, type: 3}
+  operatorPrefabs:
+  - {fileID: 7374280806232339235, guid: 89632a3c40f25ec4780b0f4dfdeb9f60, type: 3}
+  - {fileID: 7374280806232339235, guid: 5e6a9d1401a706846be7782ddf5bafe1, type: 3}
+  currentIndex: 0
   groundMask:
     serializedVersion: 2
     m_Bits: 64

@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: "\u8FD1\u536B"
   attackInterval: 1
-  damage: 1
+  damage: 5
+  outCast: 3
   rangeOffsets:
   - {x: 0, y: 0}
   - {x: 1, y: 0}
