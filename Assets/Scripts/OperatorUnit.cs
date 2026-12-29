@@ -105,6 +105,7 @@ public class OperatorUnit : MonoBehaviour
     }
     private void Update()
     {
+        if (deployManager == null || deployManager.State != GameState.Playing) return;
         if (data == null) return;
 
         cooldown -= Time.deltaTime;

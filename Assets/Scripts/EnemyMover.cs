@@ -35,6 +35,7 @@ public class EnemyMover : MonoBehaviour
 
     void Update()
     {
+        if (deployManager == null|| deployManager.State != GameState.Playing) return;
         if (data == null) return;
         if (isDead) return;
         //÷’µ„≈–∂®

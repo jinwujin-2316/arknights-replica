@@ -21,18 +21,18 @@ public class DeployManager : MonoBehaviour
     [SerializeField] private OperatorDirection pendingDirection = OperatorDirection.Right;
 
 
-    [Header("Blood")]
+    [Header("Blood and Enemy")]
+    [SerializeField] private int levelBlood = 3;
     [SerializeField] private int blood = 3;
-    private bool gameOver;
     [SerializeField] private EnemyMover enemyMover;
     private int totalEnemy = 0;
     private int DeadEnemyNum = 0;
     private int ArrivedEnemyNum = 0;
     private int KilledEnemyNum = 0;
+    public List<EnemyMover> EnemyObject = new List<EnemyMover>();   //存放场上敌人实体的
 
 
-
-    [Header("xianshi")]
+    [Header("UI")]
     [SerializeField] private TMP_Text bloodText;
     [SerializeField] private TMP_Text enemyText;
     [SerializeField] private TMP_Text castText;
@@ -43,10 +43,11 @@ public class DeployManager : MonoBehaviour
     [SerializeField] private Camera mainCam;   // 放到 [Header("Refs")] 区块
 
 
+    [Header("State")]
+    private GameState state = GameState.Playing;
+    public GameState State => state;
 
 
-
-    public List<EnemyMover> EnemyObject = new List<EnemyMover>(); 
 
 
 
@@ -58,6 +59,7 @@ public class DeployManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+          blood = levelBlood; 
           currentCast = firstCast;
           RefreshUI();
     }
@@ -85,7 +87,6 @@ public class DeployManager : MonoBehaviour
         //点击R重新开始游戏
         if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
         {
-            Time.timeScale = 1f; // 先恢复时间
             //先获取当前活动场景的构建索引，再重载它
             Scene currentScene = SceneManager.GetActiveScene();
             SceneManager.LoadScene(currentScene.buildIndex);
@@ -98,7 +99,8 @@ public class DeployManager : MonoBehaviour
         //点击空格生成敌人
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
-            if (gameOver) return;
+            if (state != GameState.Playing) return;
+
             EnemyMover newEnemy = Instantiate(enemyMover, enemyMover.path[0], Quaternion.identity);
             newEnemy.SetManager(this);
             EnemyObject.Add(newEnemy);
@@ -113,6 +115,7 @@ public class DeployManager : MonoBehaviour
     //鼠标点击部署
     public void Deploy()
     {
+        if(state != GameState.Playing) return;
         //点击鼠标左键
         if (Mouse.current == null) return;
         if (!Mouse.current.leftButton.wasPressedThisFrame) return;
@@ -204,6 +207,7 @@ public class DeployManager : MonoBehaviour
     //按键测试（转向按键测试)
     private void HandleDirectionInput()
     {
+        if (state != GameState.Playing) return;
         if (Keyboard.current == null) return;
         if (Keyboard.current.digit1Key.wasPressedThisFrame) pendingDirection = OperatorDirection.Right;
         if (Keyboard.current.digit2Key.wasPressedThisFrame) pendingDirection = OperatorDirection.Up;
@@ -214,6 +218,7 @@ public class DeployManager : MonoBehaviour
     //按键测试（切换干员）
     public void CutOperator()
     {
+        if (state != GameState.Playing) return;
         if (Keyboard.current == null) return;
         if (!Keyboard.current.qKey.wasPressedThisFrame) return;
         if (operatorPrefabs == null || operatorPrefabs.Length == 0) return;
@@ -257,10 +262,16 @@ public class DeployManager : MonoBehaviour
         castText.text = "费用：" + currentCast;
         DeadEnemyNum = ArrivedEnemyNum  + KilledEnemyNum;
         enemyText.text = "敌人数" + DeadEnemyNum + "/" + totalEnemy;
-        if (gameOver)
+        if (state !=GameState.Playing)
         {
-            gameOverText.text = blood <=0?"GAME  OVER" :"GAME  WIN";
-            gameOverText.gameObject.SetActive(true);
+            if (state == GameState.Defeat)
+                gameOverText.text = "GAME DEFEAT"; 
+            else if (state == GameState.Victory)
+                gameOverText.text = "GAME  WIN";
+            else if(state == GameState.ImperfectVictory)
+                gameOverText.text = "IMPERFECT WIN";
+
+                gameOverText.gameObject.SetActive(true);
         }
         else { gameOverText.gameObject.SetActive(false); }
 
@@ -268,9 +279,9 @@ public class DeployManager : MonoBehaviour
 
     public void OnEnemyReached(EnemyMover enemy)
     {
-        if(!EnemyObject.Remove(enemy)) return;     //判重
+        if (!EnemyObject.Remove(enemy)) return;     //判重
         //扣血然后判定是否结束
-        if (gameOver) return;
+        if (state != GameState.Playing) return;
         blood -= 1;
         ArrivedEnemyNum += 1;
         Debug.Log($"敌人到达，剩余生命: {blood}");
@@ -281,42 +292,58 @@ public class DeployManager : MonoBehaviour
 
 
     public void OnEnemyKilled(EnemyMover enemy)
-    {  
-        if(!EnemyObject.Remove(enemy)) return;
+    {
+        if (state != GameState.Playing) return;
+        if (!EnemyObject.Remove(enemy)) return;
 
         KilledEnemyNum += 1;
         Debug.Log($"敌人被击杀，累计被击杀{KilledEnemyNum}");
         DeadEnemyNum = ArrivedEnemyNum + KilledEnemyNum;
 
-        GameOutCome();
+       
         RefreshUI();
-
+        GameOutCome();
         
-    }
-    public void GameEnd()
-    {
-        if (gameOver) { Time.timeScale = 0f; return; }
     }
 
 
     public void GameOutCome()
     {
-        if (gameOver) return;
+        if (state != GameState.Playing) return;
+
         DeadEnemyNum = ArrivedEnemyNum + KilledEnemyNum;
         if (blood <= 0)
         {
-            gameOver = true;
-            GameEnd();
+            ChangeState(GameState.Defeat);
             Debug.Log("游戏结束");
         }
-        else if (blood > 0 && DeadEnemyNum == totalEnemy && totalEnemy != 0)
+        else if (ArrivedEnemyNum == 0 && DeadEnemyNum == totalEnemy && totalEnemy != 0)
         {
-            gameOver = true;
-            GameEnd();
+            ChangeState(GameState.Victory);
             Debug.Log("游戏获胜");
         }
+        else if ( DeadEnemyNum == totalEnemy && totalEnemy != 0)
+        {
+            ChangeState(GameState.ImperfectVictory);
+            Debug.Log("不完美胜利");
+        }
+
         
     }
+
+
+    public void ChangeState(GameState next)
+    {
+        if(state != GameState.Playing) return;
+        if(next == state) return;
+        if(next != GameState.Victory && next !=GameState.ImperfectVictory && next != GameState.Defeat) return;
+
+        GameState prev = state;
+        state = next;
+        Debug.Log($"状态切换：{prev}->{next}");
+        RefreshUI();
+    }
+
 
 
 }
