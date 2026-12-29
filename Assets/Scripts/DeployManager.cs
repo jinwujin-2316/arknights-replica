@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -33,10 +32,6 @@ public class DeployManager : MonoBehaviour
 
 
     [Header("UI")]
-    [SerializeField] private TMP_Text bloodText;
-    [SerializeField] private TMP_Text enemyText;
-    [SerializeField] private TMP_Text castText;
-    [SerializeField] private TMP_Text gameOverText;
     [SerializeField] private GridSystem gridSystem;
 
     [Header("Refs")]
@@ -50,7 +45,11 @@ public class DeployManager : MonoBehaviour
 
 
 
-
+    private void OnDestroy()
+    {
+        //销毁时
+        GameEvents.ClearAllEvents();
+    }
     void Awake()
     {
         if (mainCam == null) mainCam = Camera.main;
@@ -59,9 +58,14 @@ public class DeployManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-          blood = levelBlood; 
+          blood = levelBlood;
+        GameEvents.BloodChanged(blood);
           currentCast = firstCast;
-          RefreshUI();
+        GameEvents.CostChanged(currentCast);
+
+        GameEvents.EnemyNumberChanged(ArrivedEnemyNum, KilledEnemyNum, totalEnemy);
+        GameEvents.GameStateChanged(state);
+
     }
 
     // Update is called once per frame
@@ -72,10 +76,10 @@ public class DeployManager : MonoBehaviour
         ReNew();                //按R重新开始
         HandleDirectionInput(); //按1234转向
 
-        CutOperator();
+        CutOperator();          //切换角色
 
 
-        Deploy();
+        Deploy();               //部署干员
         
 
         
@@ -91,6 +95,7 @@ public class DeployManager : MonoBehaviour
             Scene currentScene = SceneManager.GetActiveScene();
             SceneManager.LoadScene(currentScene.buildIndex);
             Debug.Log("重新开始成功");
+
         }
     }
 
@@ -106,7 +111,8 @@ public class DeployManager : MonoBehaviour
             EnemyObject.Add(newEnemy);
             Debug.Log("生成敌人");
             totalEnemy += 1;
-            RefreshUI();
+            GameEvents.EnemyNumberChanged(ArrivedEnemyNum, KilledEnemyNum, totalEnemy);
+
         }
     }
 
@@ -199,7 +205,7 @@ public class DeployManager : MonoBehaviour
         map.SetTile(cell, TileState.Occupied);
 
         currentCast -= cost;
-        RefreshUI();
+        GameEvents.CostChanged(currentCast);
         Debug.Log($"部署成功: {spawnPos}，当前费用:{currentCast}");
 
     }
@@ -256,38 +262,20 @@ public class DeployManager : MonoBehaviour
 
 
     //状态转换（更新）
-    private void RefreshUI()
-    {
-        bloodText.text = "防线：" + blood;
-        castText.text = "费用：" + currentCast;
-        DeadEnemyNum = ArrivedEnemyNum  + KilledEnemyNum;
-        enemyText.text = "敌人数" + DeadEnemyNum + "/" + totalEnemy;
-        if (state !=GameState.Playing)
-        {
-            if (state == GameState.Defeat)
-                gameOverText.text = "GAME DEFEAT"; 
-            else if (state == GameState.Victory)
-                gameOverText.text = "GAME  WIN";
-            else if(state == GameState.ImperfectVictory)
-                gameOverText.text = "IMPERFECT WIN";
-
-                gameOverText.gameObject.SetActive(true);
-        }
-        else { gameOverText.gameObject.SetActive(false); }
-
-    }
-
+ 
     public void OnEnemyReached(EnemyMover enemy)
     {
         if (!EnemyObject.Remove(enemy)) return;     //判重
         //扣血然后判定是否结束
         if (state != GameState.Playing) return;
         blood -= 1;
+        GameEvents.BloodChanged(blood);
         ArrivedEnemyNum += 1;
+        GameEvents.EnemyNumberChanged(ArrivedEnemyNum, KilledEnemyNum, totalEnemy);
         Debug.Log($"敌人到达，剩余生命: {blood}");
 
         GameOutCome();
-        RefreshUI();
+
     }
 
 
@@ -297,11 +285,13 @@ public class DeployManager : MonoBehaviour
         if (!EnemyObject.Remove(enemy)) return;
 
         KilledEnemyNum += 1;
+
+        GameEvents.EnemyNumberChanged(ArrivedEnemyNum, KilledEnemyNum, totalEnemy);
         Debug.Log($"敌人被击杀，累计被击杀{KilledEnemyNum}");
         DeadEnemyNum = ArrivedEnemyNum + KilledEnemyNum;
 
        
-        RefreshUI();
+
         GameOutCome();
         
     }
@@ -340,8 +330,8 @@ public class DeployManager : MonoBehaviour
 
         GameState prev = state;
         state = next;
+        GameEvents.GameStateChanged(state);
         Debug.Log($"状态切换：{prev}->{next}");
-        RefreshUI();
     }
 
 
