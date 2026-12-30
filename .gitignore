@@ -36,3 +36,6 @@ desktop.ini
 
 # 工具缓存（带教记录单独人工整理到 docs/DEVLOG.md）
 .workbuddy/
+
+# 本机编辑器日志（仅本地留证，不入库；截图仍入库）
+docs/evidence/*.txt
