@@ -53,7 +53,7 @@
 | 12-29 | 任务 9 状态机 | GameState 枚举替 gameOver + timeScale，终态门控 | `0c08935` | 12-29 session1~2、三张结算截图（见证据索引） | 同帧归零、完美胜利判据、门控与 Remove 顺序 |
 | 12-29 | 任务 10 事件解耦 | GameEvents 事件总线 + 快照，BattleHUD 订阅，DeployManager 去 UI | `469bbc0` | 12-29 session2~3、事件耦合截图 | 静态事件 Clear 时机、订阅/退订日志、快照补发 |
 | 12-30 | 任务 11 测试 | 抽纯函数、拆 asmdef、EditMode 测试 63 条 | `9bfd346` | 12-30 session1、`2026.12.30测试全绿63.png` | asmdef 引用、往返测试的盲区、测试要能红 |
-| 12-30 | 任务 12 收口 | README 重写、仓库清理、首次 push、`v0.3-l3` 标签 | `<待填>` | `<待补 GitHub 首页截图>` | remote 用户名拼写、GCM 授权 |
+| 12-30 | 任务 12 收口 | README 重写、仓库清理、首次 push、`v0.3-l3` 标签 | `a95a530` | GitHub：https://github.com/jinwujin-2316/arknights-replica | remote 用户名拼写、GCM 授权 |
 
 ## 正式开发记录
 
