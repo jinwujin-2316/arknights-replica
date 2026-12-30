@@ -227,6 +227,15 @@ DelpoyManager添加了GridMap的坐标系统，固定了部署后的位置，同
 制作了快照用来保险。
 OnDestroy//销毁时
 ```
+``新知识：测试创建
+测试是用“可重复、可自动判断的代码”，去锁住被测代码的“契约（行为）”
+测试不是“证明代码没错”，而是把“它应该怎样表现”写成可重复执行的断言，让以后每次改动都能立刻知道有没有碰坏东西。​ 
+1、在 Assets/Scripts/中，Create → Assembly Definition, Assembly Definition创建为 TD.Runtime。在 References 这一栏，点右下角 +，依次添加这三个：Unity.InputSystem,Unity.TextMeshPro,UnityEngine.UI
+2、 Window → General → Test Runner，找EditMode点Create EditMode Test Assembly Folder 按钮。生成.asmdaf。
+3、选中这个测试的 .asmdef 文件，看 Inspector，找到 Assembly Definition References，点 +，把 TD.Runtime 勾上。这一步不做，测试就找不到你的游戏代码。
+测试的价值不在于“代码跑一遍是绿的”，而在于“如果实现写错了，它会不会变红”
+
+```
 
 ## 面试问答池（把每轮“讲得清”的答案攒进来）
 

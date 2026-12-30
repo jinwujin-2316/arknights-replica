@@ -26,6 +26,7 @@ public static class GameEvents
 
     //¿ìÕÕ²¿·Ö
     private static BattleSnapshot Current;
+    public static BattleSnapshot current => Current;
 
 
     public static bool HasSnapshot {  get; private set; }

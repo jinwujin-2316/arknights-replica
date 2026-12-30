@@ -48,6 +48,8 @@ public class OperatorUnit : MonoBehaviour
         var result = new List<Vector2Int>();                //返回格子坐标
         if (gridSystem == null || Map ==null || data == null) return result;            //空引用防御
 
+
+        /*
         Vector2Int anchor = Map.WorldToCell(transform.position);        //世界坐标转换到当前格子（旋转的支点）
         int steps = ((int)direction % 4 + 4) % 4;                       //非负取整（安全保险）
 
@@ -60,8 +62,25 @@ public class OperatorUnit : MonoBehaviour
               result.Add(cell);
         }
         return result;
+        */
+
+        Vector2Int anchor = Map.WorldToCell(transform.position);
+        return OperatorUnitRules.CalculateRangeCells(
+            anchor,
+            direction,
+            data.RangeOffsets,
+            Map);
+
+
+
+
 
     }
+
+
+
+
+    /*
     private static Vector2Int RotateCCW(Vector2Int v, int steps)
     {
         //逆时针旋转
@@ -69,6 +88,9 @@ public class OperatorUnit : MonoBehaviour
             v = new Vector2Int(-v.y, v.x);
         return v;
     }
+    */
+
+
 
     private void OnDrawGizmos()
     {

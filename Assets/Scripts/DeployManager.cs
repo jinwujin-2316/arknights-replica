@@ -299,6 +299,7 @@ public class DeployManager : MonoBehaviour
 
     public void GameOutCome()
     {
+        /*
         if (state != GameState.Playing) return;
 
         DeadEnemyNum = ArrivedEnemyNum + KilledEnemyNum;
@@ -317,8 +318,39 @@ public class DeployManager : MonoBehaviour
             ChangeState(GameState.ImperfectVictory);
             Debug.Log("不完美胜利");
         }
+        */
 
-        
+        if (state != GameState.Playing) return;
+
+        DeadEnemyNum = ArrivedEnemyNum + KilledEnemyNum;
+
+        GameState next = BattleRules.DecideOutcome(
+            blood: blood,
+            arrived: ArrivedEnemyNum,
+            killed: KilledEnemyNum,
+            total: totalEnemy,
+            levelBlood: levelBlood
+        );
+
+        if (next == GameState.Playing) return;
+
+        // 保留原来的日志（可选，但行为等价）
+        switch (next)
+        {
+            case GameState.Defeat:
+                Debug.Log("游戏结束");
+                break;
+            case GameState.Victory:
+                Debug.Log("游戏获胜");
+                break;
+            case GameState.ImperfectVictory:
+                Debug.Log("不完美胜利");
+                break;
+        }
+
+        ChangeState(next);
+
+
     }
 
 
