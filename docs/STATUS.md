@@ -49,16 +49,16 @@ L2 可玩 Demo 已达成（部署 / 敌人路径 / 防线 / HUD / 失败 / R 重
 ## 仓库状态（管家收尾时更新）
 
 - 分支：`main`
-- 最近提交：`0c08935 refactor: 引入 GameState 状态机，替换 gameOver 布尔并统一胜负结算与更新门控`
+- 最近提交：`469bbc0 refactor: 事件解耦——GameEvents 静态事件与快照，BattleHUD 订阅刷新，DeployManager 剥离 UI`
 - tag：无
 - 远端：`origin` = https://github.com/jimwujin-2316/arknights-replica.git（**未推送**，网络恢复后手动 push）
 - 未跟踪 / 未提交：
   - `Markdown.md`（?? SOP 笔记，待决定去留）
-  - `docs/evidence/`（11 个 editor log 的 txt，**还没被忽略**，status 里显示 ??；截图 6 张已入库）
+  - `docs/evidence/`（12 个 editor log 的 txt，**还没被忽略**，status 里显示 ??；截图 9 张已入库）
 
 ## 最近备份
 
-- 2026-12-29 11:39：`E:/backup/arkinght-replica-20261229.bundle`（7.0M，verify 通过，含 main @ 0c08935）
+- 2026-12-29 23:08：`E:/backup/arkinght-replica-20261229.bundle`（8.7M，verify 通过，含 main @ 469bbc0）
 
 ## 待办（卫生 / 非阻塞）
 
